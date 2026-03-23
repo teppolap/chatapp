@@ -3,19 +3,30 @@ import { useChatStore } from "../store/useChatStore";
 import UsersLoadingSkeleton from "./UsersLoadingSkeleton";
 import { useAuthStore } from "../store/useAuthStore";
 
-function ContactList() {
+function ContactList({ searchQuery = "" }) {
   const { getAllContacts, allContacts, setSelectedUser, isUsersLoading } = useChatStore();
   const { onlineUsers } = useAuthStore();
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredContacts = allContacts.filter((contact) =>
+    contact.fullName.toLowerCase().includes(normalizedQuery)
+  );
 
   useEffect(() => {
     getAllContacts();
   }, [getAllContacts]);
 
   if (isUsersLoading) return <UsersLoadingSkeleton />;
+  if (filteredContacts.length === 0) {
+    return (
+      <div className="text-center py-8 text-slate-400">
+        No contacts match your search.
+      </div>
+    );
+  }
 
   return (
     <>
-      {allContacts.map((contact) => (
+      {filteredContacts.map((contact) => (
         <div
           key={contact._id}
           className="bg-cyan-500/10 p-4 rounded-lg cursor-pointer hover:bg-cyan-500/20 transition-colors"
