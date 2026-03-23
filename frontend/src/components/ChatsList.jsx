@@ -4,20 +4,24 @@ import UsersLoadingSkeleton from "./UsersLoadingSkeleton";
 import NoChatsFound from "./NoChatsFound";
 import { useAuthStore } from "../store/useAuthStore";
 
-function ChatsList() {
+function ChatsList({ searchQuery = "" }) {
   const { getMyChatPartners, chats, isUsersLoading, setSelectedUser } = useChatStore();
   const { onlineUsers } = useAuthStore();
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredChats = chats.filter((chat) =>
+    chat.fullName.toLowerCase().includes(normalizedQuery)
+  );
 
   useEffect(() => {
     getMyChatPartners();
   }, [getMyChatPartners]);
 
   if (isUsersLoading) return <UsersLoadingSkeleton />;
-  if (chats.length === 0) return <NoChatsFound />;
+  if (filteredChats.length === 0) return <NoChatsFound />;
 
   return (
     <>
-      {chats.map((chat) => (
+      {filteredChats.map((chat) => (
         <div
           key={chat._id}
           className="bg-cyan-500/10 p-4 rounded-lg cursor-pointer hover:bg-cyan-500/20 transition-colors"

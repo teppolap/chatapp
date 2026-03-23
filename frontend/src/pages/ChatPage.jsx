@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useChatStore } from "../store/useChatStore";
 import BorderAnimatedContainer from "../components/BorderAnimatedContainer";
 import ProfileHeader from "../components/ProfileHeader";
@@ -9,6 +10,7 @@ import NoConversationPlaceholder from "../components/NoConversationPlaceholder";
 
 function ChatPage() {
   const { activeTab, selectedUser } = useChatStore();
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <div className="relative w-full max-w-6xl h-[800px]">
@@ -17,9 +19,22 @@ function ChatPage() {
         <div className="w-80 bg-slate-800/50 backdrop-blur-sm flex flex-col">
           <ProfileHeader />
           <ActiveTabSwitch />
+          <div className="px-4">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${activeTab}...`}
+              className="input input-bordered w-full bg-slate-900/60 border-slate-700 text-slate-200 placeholder:text-slate-400"
+            />
+          </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
-            {activeTab === "chats" ? <ChatsList /> : <ContactList />}
+            {activeTab === "chats" ? (
+              <ChatsList searchQuery={searchQuery} />
+            ) : (
+              <ContactList searchQuery={searchQuery} />
+            )}
           </div>
         </div>
 
